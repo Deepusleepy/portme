@@ -1,6 +1,6 @@
 # Portme
 
-Portme is a Claude Code skill that ports a feature, codebase, or API into a new place and checks that the new version behaves the same.
+A Claude Code skill that ports a feature, codebase, or API into a new codebase and verifies that the new version behaves the same.
 
 ```text
 You:    port the login flow from ../old-express-app into this Next.js app
@@ -14,7 +14,7 @@ Portme: Scope: session login, logout, and "remember me".
         Proceed?
 ```
 
-It can start from source code, or from a running app you can only watch from the outside.
+Portme works from source code or from a running app you can only observe from the outside.
 
 ## Install
 
@@ -24,9 +24,9 @@ git clone --branch v0.1.0 --depth 1 \
   https://github.com/Deepusleepy/portme.git ~/.claude/skills/portme
 ```
 
-That clone is pinned to the reviewed `v0.1.0` release. For a project-local install, clone into `.claude/skills/portme` inside the repo. Restart Claude Code if it was already running.
+This pins the install to the reviewed `v0.1.0` tag. For a project-local install, clone into `.claude/skills/portme` inside your repo. Restart Claude Code if it is already running.
 
-## How to use
+## Use it
 
 Ask Claude Code to port something:
 
@@ -34,38 +34,35 @@ Ask Claude Code to port something:
 - "migrate this service to Go"
 - "make my editor behave like X's"
 
-Portme restates the scope and picks a size. You confirm that once. It will also say when you do not need this process, or when you should write the feature fresh instead.
+Portme restates the scope, picks a mode, and asks you to confirm once. It also tells you when a port workflow is overkill or when writing the feature fresh makes more sense.
 
 ## Modes
 
-| Mode | Use it for | What you do |
+| Mode | Use it for | Your checkpoints |
 |---|---|---|
-| **Quick** | One local behavior, cheap to check | Approve the plan, then accept the result. |
-| **Standard** | A feature with real behavior gaps | Phases 0–6, with a stop for you at each phase. |
-| **Large-scale** | Many similar units, several workers | The same phases, with queues, two reviewers per unit, and a model plan you approve. |
+| **Quick** | One local behavior that is cheap to verify | Approve the plan, then accept the result. |
+| **Standard** | A feature with real behavior risk | Phases 0 to 6, with a stop for you at each phase. |
+| **Large-scale** | Many similar units across multiple workers | Same phases, plus queues, two reviewers per unit, and a model plan you approve first. |
 
 ## Good to know
 
-- Big ports include a model plan: which model does the writing, and which does the review. You approve it before the work starts.
-- A `.port/` directory holds the contract, status, and check fixtures. Commit it if you want a trail you can resume, or gitignore it. Review fixtures before you commit them. Captures from a running app can contain private data.
-- It may ask to add permission denies in `.claude/settings.json` so expensive checks do not run by accident. You approve that edit. Denies are a guardrail, not a security boundary. See [Trust](docs/trust.md).
-- Do not use it for network ports or firewalls, `git clone`, database schema migrations (Alembic, Flyway, Rails), data copy or import/export, deploys that do not change behavior, or ordinary refactors.
+- Large ports include a model plan stating which model writes code and which reviews it. You approve the plan before work starts.
+- Portme stores its contract, status, and check fixtures in `.port/`. Commit it to keep a resumable trail, or gitignore it. Inspect fixtures before committing because captures from a running app can contain private data.
+- Portme may ask to add permission denies in `.claude/settings.json` so expensive checks do not run by accident. You approve that edit. Denies are a guardrail, not a security boundary. See [Trust and limits](docs/trust.md).
+- Do not use Portme for network ports or firewalls, `git clone`, database schema migrations (Alembic, Flyway, Rails), plain data copies, behavior-preserving deploys, or routine refactors.
 
-## Read next
+## Docs and files
 
-- [Glossary](docs/glossary.md)
-- [Trust and limits](docs/trust.md)
-- [Compared with Anthropic's migration kit](docs/anthropic-kit.md)
-- [Recorded examples](docs/examples.md)
-- [Validation ledger](VALIDATION.md): what has actually been run
-- [SKILL.md](SKILL.md): modes, phases 0–6, and the standing rules
-- References: [sizing](references/sizing.md), [quick](references/quick.md), [contract](references/contract.md), [judge](references/judge.md), [mapping](references/mapping.md), [stress test](references/stress-test.md), [loops](references/loops.md), [verification](references/verification.md), [cutover](references/cutover.md), [observed-only sources](references/no-source.md), [trust details](references/execution-trust.md)
-- [Templates](templates/), [phase cards](prompts/), and [scripts](scripts/) (`port_queue.py`, `depmap.py`, `manifest_from_depmap.py`, `referee_runner.py`; tests in `scripts/tests/`)
+- [SKILL.md](SKILL.md) defines the modes, phases 0 to 6, and standing rules.
+- [Validation ledger](VALIDATION.md) records what has actually been run.
+- [Glossary](docs/glossary.md), [Trust and limits](docs/trust.md), [Recorded examples](docs/examples.md), and [Comparison with Anthropic's migration kit](docs/anthropic-kit.md).
+- [references/](references/) holds detailed guides for sizing, quick mode, contracts, judging, mapping, stress testing, loops, verification, cutover, observed-only sources, and execution trust.
+- [templates/](templates/), [prompts/](prompts/), and [scripts/](scripts/) (`port_queue.py`, `depmap.py`, `manifest_from_depmap.py`, `referee_runner.py`, and tests in `scripts/tests/`).
 
 ## Provenance
 
-The method comes from Anthropic's article ["How Anthropic runs large-scale code migrations with Claude Code"](https://claude.com/blog/ai-code-migration) and the companion kit [code-migration-kit-with-claude-code](https://github.com/anthropics/code-migration-kit-with-claude-code) (Apache-2.0), which is about language migrations. Portme is an independent generalization. The skill text was written for this project, and the scope also covers feature ports, framework and API moves, config systems, and apps you can only watch. Local `research/` notes and `DESIGN-BRIEF.md` are unpublished git-ignored working files, not part of this distribution. Portme ships its own queue runner and dependency mapper. It does not include the kit's C/C++ mapper or a long-running build daemon. A longer comparison is in [docs/anthropic-kit.md](docs/anthropic-kit.md).
+The workflow builds on Anthropic's article ["How Anthropic runs large-scale code migrations with Claude Code"](https://claude.com/blog/ai-code-migration) and its companion repo [code-migration-kit-with-claude-code](https://github.com/anthropics/code-migration-kit-with-claude-code) (Apache-2.0). Portme is an independent generalization written for feature ports, framework and API moves, config systems, and observed-only apps. It ships its own queue runner and dependency mapper and does not include the kit's C/C++ mapper or build daemon. See [docs/anthropic-kit.md](docs/anthropic-kit.md) for a full comparison.
 
 ## License
 
-MIT. See [LICENSE](LICENSE). It covers the distributable Portme work and does not relicense unpublished local research material from third parties.
+MIT. See [LICENSE](LICENSE).
